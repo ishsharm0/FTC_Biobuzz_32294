@@ -25,19 +25,18 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  */
 public class Constants {
 
-    // The config's left/right motor names are mirrored on this robot ("frontLeft" is the
-    // robot's front-RIGHT wheel, as if named while facing the robot), and the front and back
-    // motors on each side turn opposite ways. Worked out from what the robot did with each
-    // earlier setup. If driving is still wrong, run Drive Setup and copy what it shows here.
+    // Front motors FORWARD and back motors REVERSE: on this robot each side's front and back
+    // motors turn opposite ways. Checked on the robot: forward, strafe and turn all correct.
+    // If that ever changes (rewiring, new config), run Drive Setup and copy what it shows here.
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("frontRight");
-        c.frontRightName.set("frontLeft");
-        c.backLeftName.set("backRight");
-        c.backRightName.set("backLeft");
-        c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
-        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontLeftName.set("frontLeft");
+        c.frontRightName.set("frontRight");
+        c.backLeftName.set("backLeft");
+        c.backRightName.set("backRight");
+        c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
     });
 
     public static final String PINPOINT_NAME = "pinpoint";
