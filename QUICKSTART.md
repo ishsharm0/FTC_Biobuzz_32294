@@ -16,7 +16,7 @@ From a terminal: `./gradlew :TeamCode:assembleDebug` (set `JAVA_HOME` to Android
 ## 2. Deploy
 
 **macOS, no Android Studio needed:** `./deploy` from the repo root. It builds on your normal Wi-Fi,
-switches to the robot's Wi-Fi (`32294-NEW`), pushes, and switches back.
+switches to the robot's Wi-Fi (`32294-RC`), pushes, and switches back.
 
 | Command | Does |
 | --- | --- |
@@ -25,8 +25,17 @@ switches to the robot's Wi-Fi (`32294-NEW`), pushes, and switches back.
 | `./deploy log` | robot logcat until Ctrl-C |
 | `./deploy status` | Wi-Fi and adb state |
 
-One-time: `./deploy setup` (asks for your Mac password once, so the script can see which Wi-Fi to return to).
-If it can't join the robot Wi-Fi on its own, put `ROBOT_PASS=...` in `.deploy.local` (gitignored).
+One-time setup:
+1. `./deploy setup` (asks for your Mac password once) so the script can read which Wi-Fi you're on.
+2. Create `.deploy.local` (gitignored) with the passwords. macOS doesn't let scripts use saved Wi-Fi
+   passwords, so the script needs both the robot's and the one for each network it should return you to:
+   ```
+   ROBOT_SSID=32294-RC
+   ROBOT_PASS=<robot Wi-Fi password>
+   WIFI_PASS_My_Hotspot=<password>   # network name with spaces and symbols as _
+   ```
+   If you return to a phone hotspot, keep its Personal Hotspot screen open so the Mac can find it again.
+
 A Control Hub plugged in by USB is used directly, without switching Wi-Fi.
 
 **Android Studio:** plug in the hub by USB, or join its Wi-Fi and run `adb connect 192.168.43.1:5555`,

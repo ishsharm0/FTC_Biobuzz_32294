@@ -14,6 +14,9 @@ so nothing that needs the network can run in between.
 - `./deploy status` / `./deploy back` — check Wi-Fi/adb; return to the previous Wi-Fi if stranded.
 
 It builds first (on the normal Wi-Fi), skips the Wi-Fi hop if the robot is on USB, and the log of the
-last run is `build/.deploy/last.log`. Settings (ROBOT_SSID, ROBOT_PASS, HOME_SSID, HOME_PASS) go in
-`.deploy.local` (gitignored). If it says the previous Wi-Fi is unknown, the user needs to run
-`! ./deploy setup` once (sudo, makes macOS reveal the Wi-Fi name).
+last run is `build/.deploy/last.log`. `.deploy.local` (gitignored) holds ROBOT_SSID, ROBOT_PASS and
+WIFI_PASS_<network> for the network to return to: macOS won't let scripts use saved Wi-Fi passwords.
+If the current Wi-Fi name reads as redacted, the user runs `! ./deploy setup` once.
+
+Never run networksetup against the user's current network yourself. A failed join drops them off it
+and macOS then auto-joins another saved network.

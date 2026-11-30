@@ -11,19 +11,16 @@
 #   ./deploy setup      one-time setup (lets the script read the current Wi-Fi name)
 #
 # Settings live in .deploy.local (gitignored), e.g.:
-#   ROBOT_SSID=32294-NEW
-#   ROBOT_PASS=password      # only needed if macOS won't join from the keychain
-#   HOME_SSID=MyHomeWifi     # fallback when the current network name can't be read
-#   HOME_PASS=...
+#   ROBOT_SSID=32294-RC
+#   ROBOT_PASS=...
+#   WIFI_PASS_iPhone_IS=...  # password for the network to return to (spaces etc. become _)
 
 set -uo pipefail
 cd "$(dirname "$0")"
 ROOT=$PWD
 
-ROBOT_SSID=32294-NEW
+ROBOT_SSID=32294-RC
 ROBOT_PASS=
-HOME_SSID=
-HOME_PASS=
 ROBOT_IP=192.168.43.1
 ROBOT_ADB=$ROBOT_IP:5555
 SLOTH_TIMEOUT=60
@@ -77,11 +74,13 @@ goto_robot() {
     if on_robot_net; then say "already on robot Wi-Fi"; return 0; fi
     HOPPED=1
     PREV=$(current_ssid)
-    [[ -z "$PREV" || "$PREV" == "<redacted>" ]] && PREV=$HOME_SSID
+    if [[ -z "$PREV" || "$PREV" == "<redacted>" ]]; then
+        die "can't read the current Wi-Fi name, so wouldn't know how to come back. Run ./deploy setup once."
+    fi
     printf '%s' "$PREV" > "$PREV_FILE"
-    say "Wi-Fi: ${PREV:-unknown} -> $ROBOT_SSID"
+    say "Wi-Fi: $PREV -> $ROBOT_SSID"
     if ! join "$ROBOT_SSID" "$ROBOT_PASS"; then
-        HOPPED=; die "robot Wi-Fi $ROBOT_SSID not found or rejected (robot on? ROBOT_PASS in .deploy.local?)"
+        die "robot Wi-Fi $ROBOT_SSID not found or rejected (robot on? ROBOT_PASS in .deploy.local?)"
     fi
     if ! wait_for 20 on_robot_net; then
         [ -z "$ROBOT_PASS" ] && warn "couldn't join from keychain; put ROBOT_PASS=... in .deploy.local"
@@ -90,20 +89,26 @@ goto_robot() {
     say "on robot Wi-Fi ($(wifi_ip))"
 }
 
+# Password for a network from .deploy.local: WIFI_PASS_<name, non-alphanumerics as _>.
+pass_for() {
+    local var="WIFI_PASS_$(printf '%s' "$1" | tr -c 'A-Za-z0-9' '_')"
+    printf '%s' "${!var:-}"
+}
+
 goto_back() {
-    local prev=${PREV-$(cat "$PREV_FILE" 2>/dev/null)}
+    local prev=${PREV-$(cat "$PREV_FILE" 2>/dev/null)} tries=0
     "$ADB" disconnect "$ROBOT_ADB" >/dev/null 2>&1
-    on_robot_net || { rm -f "$PREV_FILE"; return 0; }
-    if [ -n "$prev" ]; then
-        local pass=; [ "$prev" = "$HOME_SSID" ] && pass=$HOME_PASS
-        say "Wi-Fi: -> $prev"
-        join "$prev" "$pass" || true
-    else
-        warn "previous Wi-Fi unknown (run ./deploy setup, or set HOME_SSID); cycling Wi-Fi"
-        networksetup -setairportpower "$IFACE" off; sleep 1; networksetup -setairportpower "$IFACE" on
-    fi
-    if wait_for 30 online; then say "${c_g}back online${c_0}"; rm -f "$PREV_FILE"
-    else warn "still offline after 30s; check Wi-Fi manually"; fi
+    [ -n "$prev" ] || { warn "don't know which Wi-Fi to return to; pick it manually"; return 1; }
+    [ "$(current_ssid)" = "$prev" ] && online && { rm -f "$PREV_FILE"; return 0; }
+    say "Wi-Fi: -> $prev"
+    # A phone hotspot can take a while to reappear, so keep asking for it (and only it).
+    while (( tries++ < 6 )); do
+        join "$prev" "$(pass_for "$prev")" || true
+        if wait_for 10 sh -c "[ \"\$(ipconfig getsummary '$IFACE' | awk -F' : ' '/^ +SSID :/{print \$2; exit}')\" = '$prev' ]" && wait_for 15 online; then
+            say "${c_g}back online on $prev${c_0}"; rm -f "$PREV_FILE"; return 0
+        fi
+    done
+    warn "couldn't rejoin $prev; pick it manually"
 }
 
 adb_up() {
