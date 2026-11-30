@@ -25,17 +25,18 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  */
 public class Constants {
 
-    // Standard mecanum setup: left motors REVERSE, right FORWARD. If driving is wrong,
-    // run the Drive Setup OpMode: it finds which motor is on which corner and which way
-    // each one turns, and shows the exact lines to put here.
+    // The config's left/right motor names are mirrored on this robot ("frontLeft" is the
+    // robot's front-RIGHT wheel, as if named while facing the robot), and the front and back
+    // motors on each side turn opposite ways. Worked out from what the robot did with each
+    // earlier setup. If driving is still wrong, run Drive Setup and copy what it shows here.
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("frontLeft");
-        c.backLeftName.set("backLeft");
-        c.frontRightName.set("frontRight");
-        c.backRightName.set("backRight");
+        c.frontLeftName.set("frontRight");
+        c.frontRightName.set("frontLeft");
+        c.backLeftName.set("backRight");
+        c.backRightName.set("backLeft");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 

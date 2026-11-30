@@ -123,10 +123,11 @@ adb_up() {
     local tries=0 out=
     while (( tries++ < 3 )); do
         out=$("$ADB" connect "$ROBOT_ADB" 2>&1)
-        wait_for 5 adb_ready && return 0
-        warn "adb: ${out:-no answer}; restarting adb"
-        "$ADB" kill-server >/dev/null 2>&1
-        "$ADB" start-server >/dev/null 2>&1
+        wait_for 10 adb_ready && return 0
+        warn "adb: ${out:-no answer}; retrying"
+        "$ADB" disconnect "$ROBOT_ADB" >/dev/null 2>&1
+        # Last resort: a fresh adb server.
+        (( tries == 2 )) && { "$ADB" kill-server >/dev/null 2>&1; "$ADB" start-server >/dev/null 2>&1; }
     done
     if [[ "$out" == *"No route to host"* ]] || ! ping -c 1 -t 2 "$ROBOT_IP" >/dev/null 2>&1; then
         warn "this Mac can't reach $ROBOT_IP. If you're on $ROBOT_SSID, allow your terminal app in"
@@ -140,7 +141,7 @@ adb_up() {
 # Things that a Sloth hot-reload can't carry: anything outside TeamCode's Java/Kotlin.
 full_hash() {
     { find FtcRobotController libs TeamCode/src/main/res TeamCode/src/main/AndroidManifest.xml \
-           TeamCode/src/main/assets -type f 2>/dev/null
+           TeamCode/src/main/assets -type f -not -path '*/build/*' 2>/dev/null
       ls build.gradle build.common.gradle build.dependencies.gradle settings.gradle gradle.properties \
          TeamCode/build.gradle gradle/wrapper/gradle-wrapper.properties 2>/dev/null
     } | LC_ALL=C sort | xargs shasum 2>/dev/null | shasum | cut -d' ' -f1
