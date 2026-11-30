@@ -43,6 +43,7 @@ public class DriveSetup extends LinearOpMode {
         }
 
         telemetry.addLine("Put the robot on a stand, wheels off the ground, then press START.");
+        telemetry.addLine("Front means the end you want to drive toward when you push the stick up.");
         telemetry.addLine("Each motor spins in turn; you say which wheel and which way.");
         telemetry.update();
         waitForStart();
@@ -73,6 +74,7 @@ public class DriveSetup extends LinearOpMode {
                 } else {
                     telemetry.addLine(String.format("'%s' is the %s wheel.", names[i], CORNERS[corner]));
                     telemetry.addLine("Would it push the robot forward (A) or backward (B)?");
+                    telemetry.addLine("Forward = the top of the wheel rolls toward the robot's front.");
                     if (gamepad1.aWasPressed()) {
                         forward = true;
                     } else if (gamepad1.bWasPressed()) {
