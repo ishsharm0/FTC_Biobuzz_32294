@@ -25,19 +25,18 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  */
 public class Constants {
 
-    // The front motors read backwards relative to the back ones on this robot (wiring or
-    // gearbox), so both fronts are FORWARD and both backs are REVERSE. These directions
-    // reproduce the Oct24 TeleOp that drove correctly on the robot. If one wheel spins the
-    // wrong way, check it on the DEBUG OpMode's DRIVE CHECK page before changing anything here.
+    // Standard mecanum setup: left motors REVERSE, right FORWARD. If driving is wrong,
+    // run the Drive Setup OpMode: it finds which motor is on which corner and which way
+    // each one turns, and shows the exact lines to put here.
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("frontLeft");
         c.backLeftName.set("backLeft");
         c.frontRightName.set("frontRight");
         c.backRightName.set("backRight");
-        c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
-        c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
     public static final String PINPOINT_NAME = "pinpoint";
