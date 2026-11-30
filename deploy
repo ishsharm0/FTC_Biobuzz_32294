@@ -11,7 +11,7 @@
 #   ./deploy setup      one-time setup (lets the script read the current Wi-Fi name)
 #
 # Settings live in .deploy.local (gitignored), e.g.:
-#   ROBOT_SSID=32294-RC
+#   ROBOT_SSID=32294-B
 #   ROBOT_PASS=...
 #   WIFI_PASS_iPhone_IS=...  # password for the network to return to (spaces etc. become _)
 
@@ -19,7 +19,7 @@ set -uo pipefail
 cd "$(dirname "$0")"
 ROOT=$PWD
 
-ROBOT_SSID=32294-RC
+ROBOT_SSID=32294-B
 ROBOT_PASS=
 ROBOT_IP=192.168.43.1
 ROBOT_ADB=$ROBOT_IP:5555
@@ -79,12 +79,11 @@ goto_robot() {
     fi
     printf '%s' "$PREV" > "$PREV_FILE"
     say "Wi-Fi: $PREV -> $ROBOT_SSID"
-    if ! join "$ROBOT_SSID" "$ROBOT_PASS"; then
-        die "robot Wi-Fi $ROBOT_SSID not found or rejected (robot on? ROBOT_PASS in .deploy.local?)"
-    fi
-    if ! wait_for 20 on_robot_net; then
-        [ -z "$ROBOT_PASS" ] && warn "couldn't join from keychain; put ROBOT_PASS=... in .deploy.local"
-        die "not on robot Wi-Fi (is the robot on?)"
+    join "$ROBOT_SSID" "${ROBOT_PASS:-$(pass_for "$ROBOT_SSID")}" || true
+    if ! wait_for 15 on_robot_net; then
+        # macOS sometimes refuses a scripted join that works from the menu bar.
+        warn "couldn't join $ROBOT_SSID from the script: join it from the Wi-Fi menu now (waiting 2 min)"
+        wait_for 120 on_robot_net || die "not on robot Wi-Fi (robot on? right password in .deploy.local?)"
     fi
     say "on robot Wi-Fi ($(wifi_ip))"
 }
@@ -101,10 +100,14 @@ goto_back() {
     [ -n "$prev" ] || { warn "don't know which Wi-Fi to return to; pick it manually"; return 1; }
     [ "$(current_ssid)" = "$prev" ] && online && { rm -f "$PREV_FILE"; return 0; }
     say "Wi-Fi: -> $prev"
-    # A phone hotspot can take a while to reappear, so keep asking for it (and only it).
-    while (( tries++ < 6 )); do
-        join "$prev" "$(pass_for "$prev")" || true
-        if wait_for 10 sh -c "[ \"\$(ipconfig getsummary '$IFACE' | awk -F' : ' '/^ +SSID :/{print \$2; exit}')\" = '$prev' ]" && wait_for 15 online; then
+    local pass; pass=$(pass_for "$prev")
+    # Without a password macOS can't join it from here; leaving the robot lets macOS
+    # auto-join it, so ask once and then just wait. With one, keep asking for it (and only
+    # it), since a phone hotspot can take a while to reappear.
+    local max=6 wait=10; [ -z "$pass" ] && max=1 wait=60
+    while (( tries++ < max )); do
+        join "$prev" "$pass" || true
+        if wait_for $wait sh -c "[ \"\$(ipconfig getsummary '$IFACE' | awk -F' : ' '/^ +SSID :/{print \$2; exit}')\" = '$prev' ]" && wait_for 15 online; then
             say "${c_g}back online on $prev${c_0}"; rm -f "$PREV_FILE"; return 0
         fi
     done
@@ -131,7 +134,17 @@ gradle() { ./gradlew --console=plain -q "$@" 2>&1 | grep -vE 'Deprecated Gradle|
 
 push_full() {
     say "installing APK ($(du -h "$APK" | cut -f1))"
-    "$ADB" ${SERIAL:+-s "$SERIAL"} install -r -t "$APK" 2>&1 | tail -1 | tee -a "$LOG" | grep -q Success || die "install failed"
+    local out
+    out=$("$ADB" ${SERIAL:+-s "$SERIAL"} install -r -t "$APK" 2>&1)
+    if [[ "$out" == *INSTALL_FAILED_UPDATE_INCOMPATIBLE* || "$out" == *"signatures do not match"* ]]; then
+        # Installed from another computer (different signing key). Robot configs live in
+        # /sdcard/FIRST, so uninstalling the app keeps them.
+        warn "app on the robot was installed from another computer; reinstalling"
+        "$ADB" ${SERIAL:+-s "$SERIAL"} uninstall $PKG >/dev/null 2>&1
+        out=$("$ADB" ${SERIAL:+-s "$SERIAL"} install -t "$APK" 2>&1)
+    fi
+    printf '%s\n' "$out" >> "$LOG"
+    [[ "$out" == *Success* ]] || die "install failed: $(printf '%s' "$out" | grep -iE 'fail|error' | tail -2)"
     "$ADB" ${SERIAL:+-s "$SERIAL"} shell am force-stop $PKG
     "$ADB" ${SERIAL:+-s "$SERIAL"} shell am start -n $PKG/$ACTIVITY >/dev/null
     printf '%s' "$HASH" > "$FULL_HASH_FILE"

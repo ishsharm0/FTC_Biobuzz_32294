@@ -16,7 +16,7 @@ From a terminal: `./gradlew :TeamCode:assembleDebug` (set `JAVA_HOME` to Android
 ## 2. Deploy
 
 **macOS, no Android Studio needed:** `./deploy` from the repo root. It builds on your normal Wi-Fi,
-switches to the robot's Wi-Fi (`32294-RC`), pushes, and switches back.
+switches to the robot's Wi-Fi (`32294-B`), pushes, and switches back.
 
 | Command | Does |
 | --- | --- |
@@ -30,7 +30,7 @@ One-time setup:
 2. Create `.deploy.local` (gitignored) with the passwords. macOS doesn't let scripts use saved Wi-Fi
    passwords, so the script needs both the robot's and the one for each network it should return you to:
    ```
-   ROBOT_SSID=32294-RC
+   ROBOT_SSID=32294-B
    ROBOT_PASS=<robot Wi-Fi password>
    WIFI_PASS_My_Hotspot=<password>   # network name with spaces and symbols as _
    ```
