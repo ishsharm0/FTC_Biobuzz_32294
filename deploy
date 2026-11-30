@@ -117,8 +117,24 @@ goto_back() {
 adb_up() {
     usb_robot && { say "robot on USB"; return 0; }
     say "adb connect $ROBOT_ADB"
-    wait_for 15 sh -c "'$ADB' connect '$ROBOT_ADB' >/dev/null 2>&1; '$ADB' devices | grep -q '^$ROBOT_ADB[[:space:]]*device'" \
-        || die "adb can't reach $ROBOT_ADB"
+    # A connection left over from before a Wi-Fi switch shows as "offline" and makes
+    # `adb connect` report "already connected", so always start from a clean entry.
+    "$ADB" disconnect "$ROBOT_ADB" >/dev/null 2>&1
+    local tries=0 out=
+    while (( tries++ < 3 )); do
+        out=$("$ADB" connect "$ROBOT_ADB" 2>&1)
+        wait_for 5 adb_ready && return 0
+        warn "adb: ${out:-no answer}; restarting adb"
+        "$ADB" kill-server >/dev/null 2>&1
+        "$ADB" start-server >/dev/null 2>&1
+    done
+    if [[ "$out" == *"No route to host"* ]] || ! ping -c 1 -t 2 "$ROBOT_IP" >/dev/null 2>&1; then
+        warn "this Mac can't reach $ROBOT_IP. If you're on $ROBOT_SSID, allow your terminal app in"
+        warn "System Settings > Privacy & Security > Local Network, then run it again."
+    else
+        warn "the hub answers but adb doesn't: restart the robot and try again"
+    fi
+    die "adb can't reach $ROBOT_ADB"
 }
 
 # Things that a Sloth hot-reload can't carry: anything outside TeamCode's Java/Kotlin.
