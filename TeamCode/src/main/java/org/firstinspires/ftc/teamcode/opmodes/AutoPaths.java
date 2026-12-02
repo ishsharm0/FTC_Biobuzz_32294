@@ -8,6 +8,8 @@ import org.firstinspires.ftc.teamcode.Field.Alliance;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.api.Paths.path;
+import static com.pedropathing.api.Paths.through;
 
 /*
  * Poses and paths for the BIOBUZZ autos, built for one alliance.
@@ -18,8 +20,10 @@ import static com.pedropathing.api.Paths.line;
  *   Park Auto          start on the alliance wall beside the loading zone, slide into it.
  *   Launch Park Auto   start on the audience wall facing the up-tilted cell, drive to the
  *                      launch spot, then swing wide of the hive frame into the loading zone.
+ *   Path Test          Anay's Pedro1 curve, for tuning: from the audience wall, up the alliance
+ *                      side of the hive frame, ending near the far wall. It faces along the path.
  *
- * The robot never turns during either driving route, so heading error can't push a corner into
+ * The robot never turns during the two match routes, so heading error can't push a corner into
  * the wall or the frame.
  */
 public class AutoPaths {
@@ -28,13 +32,17 @@ public class AutoPaths {
     public static double LAUNCH_Y = 20.0;
     // Rear outtake points toward the audience CELL when the robot front faces -Y.
     public static double LAUNCH_HEADING_DEGREES = -90.0;
+    // How far the path test drives straight off the audience wall before it starts to curve.
+    public static double TEST_CLEAR_WALL = 6.0;
 
     public final Pose wallStart, wallPark;
     public final Pose audienceStart, launch, audiencePark;
+    public final Pose testStart;
 
     public final Path wallToPark;
     public final Path startToLaunch;
     public final Path launchToPark;
+    public final Path test;
 
     public AutoPaths(Alliance alliance) {
         double halfLength = Field.ROBOT_LENGTH / 2.0;
@@ -58,5 +66,13 @@ public class AutoPaths {
         // passes about a foot clear of the hive frame's corner.
         launchToPark = curve(launch, alliance.pose(20, 24, LAUNCH_HEADING_DEGREES), alliance.pose(15, 50, LAUNCH_HEADING_DEGREES), audiencePark)
                 .linear(launch, audiencePark);
+
+        // Back on the audience wall, facing up the field. It drives straight off the wall before
+        // the curve starts turning it; turning sooner swings a back corner into the wall.
+        testStart = alliance.pose(55.6, Field.WALL_INSET + halfLength, 90);
+        Pose offWall = alliance.pose(55.6, Field.WALL_INSET + halfLength + TEST_CLEAR_WALL, 90);
+        test = path(line(testStart, offWall).tangent(),
+                through(offWall, alliance.pose(36.8, 38.4, 0), alliance.pose(18.5, 72.7, 0),
+                        alliance.pose(56.2, 129.2, 41.2)).tangent());
     }
 }

@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "startPoint": { "x": 55.6, "y": 10.413, "headingDeg": 90, "name": "start (back on audience wall)" },
+  "lines": [
+    {
+      "kind": "atomic",
+      "id": "off-wall",
+      "name": "straight off the wall",
+      "color": "#2e7d32",
+      "endPoint": { "x": 55.6, "y": 16.413 },
+      "controlPoints": [],
+      "heading": { "type": "tangential", "reverse": false }
+    },
+    {
+      "kind": "atomic",
+      "id": "curve",
+      "name": "Anay's Pedro1 curve",
+      "color": "#1565c0",
+      "endPoint": { "x": 56.2, "y": 129.2 },
+      "controlPoints": [
+        { "x": 55.05, "y": 35.539 },
+        { "x": -28.0, "y": 58.304 }
+      ],
+      "heading": { "type": "tangential", "reverse": false }
+    }
+  ],
+  "shapes": [
+    {
+      "id": "hive-frame",
+      "name": "HIVE frame",
+      "vertices": [
+        { "x": 47.276, "y": 52.512 },
+        { "x": 96.724, "y": 52.512 },
+        { "x": 96.724, "y": 91.488 },
+        { "x": 47.276, "y": 91.488 }
+      ],
+      "color": "#c62828",
+      "fillColor": "#c6282840"
+    }
+  ],
+  "robot": { "rLength": 18, "rWidth": 18 }
+}

@@ -60,8 +60,10 @@ Names in the Driver Station's active config must match exactly:
 | **Main TeleOp** | robot-centric drive. Left stick drive/strafe, right stick turn, LT slow, RB intake in, LB intake out, A feed launcher, Y show HIVE target |
 | **Park Auto** | Pedro: back on the alliance wall beside the loading zone, slides into it. LEAVE 3 + PARK 5 |
 | **Launch Park Auto** | Pedro: front on the audience wall, three single shots into the raised CELL, then park |
+| **Path Test** | Anay's Pedro1 curve, for tuning: back on the audience wall facing up the field, curves up the alliance side of the hive. Telemetry shows how far it strays from the path and how close it ends. Run Odometry Check first |
 | **Timed Leave** | no odometry: drives forward for `DRIVE_SECONDS`. Use when the Pinpoint isn't working |
 | **Drive Setup** | robot on a stand: spins each drive motor, you say which wheel and which way, it shows the lines for `Constants.java` and lets you test-drive that setup |
+| **Odometry Check** | push the robot forward, left, then turn it: says if the Pinpoint pods are swapped, reversed or offset wrong. Run it before trusting any Pedro auto |
 | **DEBUG** | every motor and servo one at a time; DRIVE CHECK page verifies the drive motor directions |
 | **AprilTag Demo** | live AprilTag detection: a top-down radar of every tag, distance and angles to the target, hold LB to face it or RB to drive up and stop square in front of it, B to lock onto a tag. Watch the camera on the Driver Station: during INIT, menu → Camera Stream. Set `CAMERA_ON_BACK` if the webcam faces backward |
 
@@ -73,7 +75,8 @@ run **Drive Setup** and copy the lines it shows into that file.
 
 ## 5. Tuning
 
-- **Pedro:** paths aren't trustworthy until tuned. Deploy, join the robot Wi-Fi, open
+- **Pedro:** paths aren't trustworthy until tuned. Run **Odometry Check** first: if the pose is wrong,
+  every auto drives wrong. Then deploy, join the robot Wi-Fi, open
   `http://192.168.43.1:10158`, run Mecanum → Pinpoint → Foresight → Tests, and paste each result into
   `pedroPathing/Constants.java`.
 - **Launcher:** `RearLauncher.FEED_SECONDS` is a guess. Adjust until one pulse fires exactly one ball.

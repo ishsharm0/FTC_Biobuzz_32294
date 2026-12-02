@@ -53,6 +53,9 @@ current_ssid() {
 wifi_ip() { ifconfig "$IFACE" 2>/dev/null | awk '/inet /{print $2; exit}'; }
 on_robot_net() { [[ "$(wifi_ip)" == 192.168.43.* ]]; }
 online() { curl -s -m 3 -o /dev/null http://captive.apple.com/hotspot-detect.html; }
+port_open() { nc -z -G 2 "$ROBOT_IP" 5555 >/dev/null 2>&1; }
+# Runs a command but gives up after N seconds (macOS has no timeout command).
+limit() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
 usb_robot() { "$ADB" devices 2>/dev/null | awk 'NR>1 && $2=="device" && $1 !~ /:/ {f=1} END{exit !f}'; }
 adb_ready() { "$ADB" devices 2>/dev/null | grep -q "^$ROBOT_ADB[[:space:]]*device"; }
 
@@ -116,26 +119,33 @@ goto_back() {
 
 adb_up() {
     usb_robot && { say "robot on USB"; return 0; }
+    adb_ready && return 0
     say "adb connect $ROBOT_ADB"
-    # A connection left over from before a Wi-Fi switch shows as "offline" and makes
-    # `adb connect` report "already connected", so always start from a clean entry.
-    "$ADB" disconnect "$ROBOT_ADB" >/dev/null 2>&1
+    # First find out whether the robot is listening at all, so a dead end fails in seconds with the reason.
+    local i
+    for i in 1 2 3 4; do port_open && break; sleep 0.5; done
+    if ! port_open; then
+        if ping -c 1 -t 2 "$ROBOT_IP" >/dev/null 2>&1; then
+            die "the hub answers but adb on it doesn't: turn the robot off and on, then run it again"
+        fi
+        warn "this Mac can't reach $ROBOT_IP. If you are on $ROBOT_SSID, allow your terminal app in"
+        warn "System Settings > Privacy & Security > Local Network, then run it again."
+        die "can't reach the robot"
+    fi
     local tries=0 out=
     while (( tries++ < 3 )); do
-        out=$("$ADB" connect "$ROBOT_ADB" 2>&1)
-        wait_for 10 adb_ready && return 0
-        warn "adb: ${out:-no answer}; retrying"
+        # A connection left over from before a Wi-Fi switch shows as "offline" and makes
+        # `adb connect` report "already connected", so always start from a clean entry.
         "$ADB" disconnect "$ROBOT_ADB" >/dev/null 2>&1
-        # Last resort: a fresh adb server.
-        (( tries == 2 )) && { "$ADB" kill-server >/dev/null 2>&1; "$ADB" start-server >/dev/null 2>&1; }
+        out=$(limit 8 "$ADB" connect "$ROBOT_ADB" 2>&1)
+        wait_for 4 adb_ready && return 0
+        # The robot is listening, so the adb server on this Mac is the stuck part (or it was started
+        # by an app without Local Network access). Start a fresh one from this terminal.
+        warn "adb: ${out:-no answer}; restarting adb"
+        "$ADB" kill-server >/dev/null 2>&1
+        "$ADB" start-server >/dev/null 2>&1
     done
-    if [[ "$out" == *"No route to host"* ]] || ! ping -c 1 -t 2 "$ROBOT_IP" >/dev/null 2>&1; then
-        warn "this Mac can't reach $ROBOT_IP. If you're on $ROBOT_SSID, allow your terminal app in"
-        warn "System Settings > Privacy & Security > Local Network, then run it again."
-    else
-        warn "the hub answers but adb doesn't: restart the robot and try again"
-    fi
-    die "adb can't reach $ROBOT_ADB"
+    die "the robot is listening but adb won't connect: turn the robot off and on, then run it again"
 }
 
 # Things that a Sloth hot-reload can't carry: anything outside TeamCode's Java/Kotlin.
