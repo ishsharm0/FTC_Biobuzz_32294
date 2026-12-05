@@ -57,10 +57,12 @@ Names in the Driver Station's active config must match exactly:
 
 | OpMode | What it is |
 | --- | --- |
-| **Main TeleOp** | robot-centric drive. Left stick drive/strafe, right stick turn, LT slow, RB intake in, LB intake out, A feed launcher, Y show HIVE target |
+| **Main TeleOp** | robot-centric drive. Left stick drive/strafe, right stick turn, RT intake in, LB intake out, LT shoot (transfer + turret), RB slow, Y show HIVE target (rumbles in scoring range). X / B in INIT picks blue / red |
+| **Dec5 TeleOp** | Main TeleOp without the camera (webcam stays off). Same controls minus Y. Move Forward Auto hands off to it |
 | **Park Auto** | Pedro: back on the alliance wall beside the loading zone, slides into it. LEAVE 3 + PARK 5 |
 | **Launch Park Auto** | Pedro: front on the audience wall, three single shots into the raised CELL, then park |
 | **Path Test** | Anay's Pedro1 curve, for tuning: back on the audience wall facing up the field, curves up the alliance side of the hive. Telemetry shows how far it strays from the path and how close it ends. Run Odometry Check first |
+| **Move Forward Auto** | no odometry, no camera: drives straight forward at `POWER` for `DRIVE_SECONDS` to leave and park. Point the front at the parking zone |
 | **Timed Leave** | no odometry: drives forward for `DRIVE_SECONDS`. Use when the Pinpoint isn't working |
 | **Drive Setup** | robot on a stand: spins each drive motor, you say which wheel and which way, it shows the lines for `Constants.java` and lets you test-drive that setup |
 | **Odometry Check** | push the robot forward, left, then turn it: says if the Pinpoint pods are swapped, reversed or offset wrong. Run it before trusting any Pedro auto |

@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.Robot;
  * Point the robot's front toward the parking zone, then run this.
  * Tune DRIVE_SECONDS and POWER on the field until it reliably reaches the zone.
  */
-@Autonomous(name = "Move Forward Auto", group = "BIOBUZZ", preselectTeleOp = "Main TeleOp")
+@Autonomous(name = "Move Forward Auto", group = "BIOBUZZ", preselectTeleOp = "Dec5 TeleOp")
 public class MoveForwardAuto extends LinearOpMode {
 
     public static double POWER = 0.3;
@@ -18,7 +18,7 @@ public class MoveForwardAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        Robot robot = new Robot(hardwareMap);
+        Robot robot = new Robot(hardwareMap, false);
         telemetry.addData("Drives forward", "%.1f s at %.0f%% power", DRIVE_SECONDS, POWER * 100);
         telemetry.update();
 
@@ -26,7 +26,7 @@ public class MoveForwardAuto extends LinearOpMode {
         resetRuntime();
 
         while (opModeIsActive() && getRuntime() < DRIVE_SECONDS) {
-            robot.drivetrain.drive(POWER, 0, 0, false);
+            robot.drivetrain.drive(POWER, 0, 0);
             robot.update();
         }
 

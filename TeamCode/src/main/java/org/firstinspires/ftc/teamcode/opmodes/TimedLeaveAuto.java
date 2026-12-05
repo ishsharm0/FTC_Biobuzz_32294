@@ -25,7 +25,7 @@ public class TimedLeaveAuto extends LinearOpMode {
         resetRuntime();
 
         while (opModeIsActive() && getRuntime() < DRIVE_SECONDS) {
-            robot.drivetrain.drive(POWER, 0, 0, false);
+            robot.drivetrain.drive(POWER, 0, 0);
             robot.update();
         }
         robot.stop();

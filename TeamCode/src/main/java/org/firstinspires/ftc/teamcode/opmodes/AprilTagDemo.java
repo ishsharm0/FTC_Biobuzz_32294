@@ -156,7 +156,11 @@ public class AprilTagDemo extends LinearOpMode {
                         }
                     }
                 }
-                drivetrain.drive(forward, strafe, turn, false);
+                if (gamepad1.left_bumper || gamepad1.right_bumper) {
+                    drivetrain.drive(forward, strafe, turn);
+                } else {
+                    drivetrain.driveSticks(forward, strafe, turn, false);
+                }
                 drivetrain.update();
             }
 

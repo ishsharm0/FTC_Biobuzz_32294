@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -12,6 +13,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  *
  * TeleOp holds a button to feed continuously. Auto fires timed pulses: there is no ball
  * sensor, so tune FEED_SECONDS on the robot until one pulse fires exactly one ball.
+ * The feed runs on its encoder, so every pulse moves it the same amount whatever the battery.
  */
 public class RearLauncher implements Subsystem {
 
@@ -20,16 +22,16 @@ public class RearLauncher implements Subsystem {
     // Time from one shot to the next, including the feed pulse.
     public static double SHOT_INTERVAL_SECONDS = 0.9;
 
-    private final DcMotor motor;
+    private final DcMotorEx motor;
     private final ElapsedTime sinceShot = new ElapsedTime();
     private boolean pulsing;
     private boolean feeding;
 
     public RearLauncher(HardwareMap hardwareMap) {
-        motor = hardwareMap.tryGet(DcMotor.class, "transfer");
+        motor = hardwareMap.tryGet(DcMotorEx.class, "transfer");
         if (motor != null) {
             motor.setDirection(DcMotorSimple.Direction.REVERSE);
-            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
     }
@@ -73,7 +75,10 @@ public class RearLauncher implements Subsystem {
 
     @Override
     public void addTelemetry(Telemetry telemetry) {
-        telemetry.addData("Launcher", motor == null ? "no transfer motor in config"
-                : feeding || pulseFeeding() ? "feeding" : "idle");
+        if (motor == null) {
+            telemetry.addData("Launcher", "no transfer motor in config");
+            return;
+        }
+        telemetry.addData("Launcher", "%s, %.0f ticks/s", feeding || pulseFeeding() ? "feeding" : "idle", motor.getVelocity());
     }
 }
