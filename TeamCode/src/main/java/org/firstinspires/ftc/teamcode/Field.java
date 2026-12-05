@@ -53,7 +53,7 @@ public final class Field {
 
     // Gap between robot and wall when parked: LEAVE needs it off the wall, PARK needs it
     // partly inside the 11 in. deep zone. 4 in. leaves room for error both ways.
-    public static double PARK_WALL_GAP = 4.0;
+    public static double PARK_WALL_GAP = 4;
 
     private Field() {}
 }
