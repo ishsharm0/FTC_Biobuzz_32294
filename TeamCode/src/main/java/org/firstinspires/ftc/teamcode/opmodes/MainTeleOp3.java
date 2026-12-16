@@ -28,7 +28,7 @@ public class MainTeleOp3 extends LinearOpMode {
         // Expansion port 2: turret — not a full subsystem yet, grabbed directly
         DcMotor turret = hardwareMap.tryGet(DcMotor.class, "turret");
         if (turret != null) {
-            turret.setDirection(DcMotorSimple.Direction.FORWARD);
+            turret.setDirection(DcMotorSimple.Direction.REVERSE);
             turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }

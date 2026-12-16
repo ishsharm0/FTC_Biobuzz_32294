@@ -55,7 +55,7 @@ public class MainTeleOp2 extends LinearOpMode {
 
             // LB: turret
             if (turret != null) {
-                turret.setPower(gamepad1.left_bumper ? 1.0 : 0.0);
+                turret.setPower(gamepad1.left_bumper ? 0.7 : 0.0);
             }
 
             if (robot.vision != null) {
